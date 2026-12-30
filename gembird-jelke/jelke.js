@@ -10,6 +10,7 @@
   var SIRINA_SADRZAJA = 1240;// širina srednjeg dela sajta, jelke se prave da stanu pored
   var BOGATO = true;         // zlatne perle, pokloni i zlatni prah
   var CRVENO = true;         // crvene mašne i kuglice na jelkama
+  var KLIK_NA_DIJAMANTE = false; // true = poruka iskače i na klik na dijamant koji pada
   var PORUKA = 'Srećna Nova 2027. godina!';
   // =======================
 
@@ -126,19 +127,19 @@
       (STRANA !== 'leva' ? '<div class="jelka desna">' + jelka(4242, 'gd') + '</div>' : '') +
       '<div class="poruka" role="status"></div><button type="button"></button></div>';
     var sloj = koren.querySelector('.sloj'), dugme = koren.querySelector('button'), poruka = koren.querySelector('.poruka');
-    var platno = koren.querySelector('canvas'), c = platno.getContext('2d'), pahulje = [], iskre = [], crtam = 0, tajmer;
+    var platno = koren.querySelector('canvas'), c = platno.getContext('2d'), pahulje = [], iskre = [], mis = { x: -999, y: -999 }, crtam = 0, tajmer;
 
     function mere() {
       var v = document.documentElement.clientWidth;
       sloj.style.setProperty('--s', Math.round(Math.max(120, Math.min(NAJVECA_JELKA, (v - SIRINA_SADRZAJA) / 2))) + 'px');
-      platno.width = innerWidth; platno.height = innerHeight;
+      platno.width = v; platno.height = innerHeight; // širina bez klizača, da se klik i slika poklope
     }
     var BOJE = [['#F2C24F', '#A8731A'], ['#F2C24F', '#A8731A'], ['#003A5D', '#003A5D'], ['#DCE8F0', '#7F9DB1']], znak = new Path2D(ZNAK);
-    function nova(gore) { var z = BOGATO && PADA === 'dijamanti' && Math.random() < 0.35; return { z: z, x: Math.random() * innerWidth, y: gore ? -40 : Math.random() * innerHeight, r: 1.2 + Math.random() * 2.4, d: (PADA === 'dijamanti' && !z) || (PADA === 'oba' && Math.random() < 0.5), k: 0.34 + Math.random() * 0.42, b: BOJE[Math.floor(Math.random() * BOJE.length)], v: 0.35 + Math.random() * 0.8, f: Math.random() * 6.28 }; }
+    function nova(gore) { var z = BOGATO && PADA === 'dijamanti' && Math.random() < 0.35; return { z: z, x: Math.random() * platno.width, y: gore ? -40 : Math.random() * innerHeight, r: 1.2 + Math.random() * 2.4, d: (PADA === 'dijamanti' && !z) || (PADA === 'oba' && Math.random() < 0.5), k: 0.34 + Math.random() * 0.42, b: BOJE[Math.floor(Math.random() * BOJE.length)], v: 0.35 + Math.random() * 0.8, f: Math.random() * 6.28 }; }
     function korak() {
       c.clearRect(0, 0, platno.width, platno.height);
       for (var i = 0; i < pahulje.length; i++) {
-        var p = pahulje[i]; p.y += p.v; p.f += 0.012; p.x += Math.sin(p.f) * 0.35;
+        var p = pahulje[i]; p.y += KLIK_NA_DIJAMANTE && Math.hypot(p.x - mis.x, p.y + 12 - mis.y) < 80 ? p.v * 0.3 : p.v; p.f += 0.012; // uspori blizu miša, da se lakše uhvati p.x += Math.sin(p.f) * 0.35;
         if (p.y > innerHeight + 40) p = pahulje[i] = nova(true);
         if (p.d) { // Gembird dijamant, lagano se njiše dok pada
           c.save(); c.translate(p.x, p.y); c.rotate(Math.sin(p.f * 1.4) * 0.38);
@@ -181,9 +182,9 @@
     // Šta je na tom mestu: 'jelka', dijamant koji pada ili ništa
     function pogodak(x, y) {
       if (sloj.classList.contains('ugaseno') || innerWidth <= 767) return null;
-      if (crtam) for (var i = 0; i < pahulje.length; i++) {
+      if (KLIK_NA_DIJAMANTE && crtam) for (var i = 0; i < pahulje.length; i++) {
         var p = pahulje[i];
-        if (p.d && Math.hypot(x - p.x, y - (p.y + 20.8 * p.k)) < Math.max(18, 26 * p.k)) return p;
+        if (!p.z && Math.hypot(x - p.x, y - (p.y + 20.8 * p.k)) < 36) return p;
       }
       var j = koren.querySelectorAll('.jelka');
       for (var k = 0; k < j.length; k++) {
@@ -193,8 +194,8 @@
       return null;
     }
     // Sluša klik na celoj strani, ali ga ne zaustavlja: linkovi i dugmad ispod ukrasa rade normalno.
-    document.addEventListener('click', function (e) {
-      if (!e.isTrusted || e.target === okvir) return;
+    document.addEventListener('pointerdown', function (e) {
+      if (!e.isTrusted || e.button !== 0 || e.target === okvir) return;
       var x = e.clientX, y = e.clientY, sta = pogodak(x, y); if (!sta) return;
       if (sta !== 'jelka') sta.vrti = 1;
       if (crtam) for (var i = 0; i < 16; i++) iskre.push({ x: x, y: y, a: i / 16 * 6.28, v: 1.5 + Math.random() * 2.5, t: 1 });
@@ -205,6 +206,12 @@
       poruka.classList.add('vidi');
       clearTimeout(tajmer); tajmer = setTimeout(function () { poruka.classList.remove('vidi'); }, 2600);
     }, true);
+    var ruka = false;
+    document.addEventListener('mousemove', function (e) { // pokazivač postaje ruka iznad ukrasa
+      mis.x = e.clientX; mis.y = e.clientY;
+      var nad = e.target !== okvir && !!pogodak(mis.x, mis.y);
+      if (nad !== ruka) { ruka = nad; document.documentElement.style.cursor = nad ? 'pointer' : ''; }
+    }, { passive: true });
     addEventListener('resize', function () { mere(); sneg(); });
     document.addEventListener('visibilitychange', sneg);
     mirno.addEventListener('change', sneg);

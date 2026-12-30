@@ -8,7 +8,7 @@ Novogodišnji ukrasi za sajt [gembird.rs](https://gembird.rs): jelka levo i desn
 
 - Dve okićene jelke u donjim uglovima, crtaju se iz koda (SVG), bez spoljnih slika i biblioteka
 - Dijamanti i zlatni prah koji padaju (canvas)
-- Klik na jelku ili na dijamant prikazuje poruku i zlatne iskre
+- Klik na jelku prikazuje poruku i zlatne iskre, a dijamanti samo padaju, da ne ometaju kupovinu
 - Klik ne blokira sajt: linkovi i dugmad ispod ukrasa rade normalno
 - Dugme X gasi ukrase i sajt to pamti
 - Ne prikazuje se na telefonu i poštuje podešavanje za smanjene animacije
@@ -47,6 +47,7 @@ Na vrhu fajla `jelke.js`:
 | `SIRINA_SADRZAJA` | širina srednjeg dela sajta |
 | `BOGATO` | zlatne perle, pokloni i zlatni prah |
 | `CRVENO` | crvene mašne i kuglice |
+| `KLIK_NA_DIJAMANTE` | `true` ako poruka treba da iskače i na klik na dijamant koji pada |
 | `PORUKA` | tekst koji iskoči na klik |
 
 Gembird naziv i logo pripadaju njihovom vlasniku.
