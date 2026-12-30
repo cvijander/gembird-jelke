@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Gembird jelke",
+  "version": "1.0",
+  "description": "Novogodišnje jelke sa Gembird dijamantima na sajtu gembird.rs",
+  "icons": { "48": "ikona48.png", "128": "ikona128.png" },
+  "content_scripts": [
+    { "matches": ["*://gembird.rs/*", "*://*.gembird.rs/*"], "js": ["jelke.js"], "run_at": "document_idle" }
+  ]
+}
